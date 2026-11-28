@@ -19,6 +19,7 @@ mod emptydirs;
 mod meta;
 mod mkdirs;
 mod sources;
+mod space;
 mod netpath;
 mod quicklook;
 mod textconv;
@@ -187,7 +188,7 @@ fn software_friendly_wgpu() -> eframe::egui_wgpu::WgpuConfiguration {
 const APP_NAME: &str = "Ficherón";
 
 /// Start-up flags that open a tool with sample data, for trying it out.
-const DEMO_FLAGS: [(&str, Kind); 18] = [
+const DEMO_FLAGS: [(&str, Kind); 19] = [
     ("--extract", Kind::Extract),
     ("--organize", Kind::Organize),
     ("--grep", Kind::Grep),
@@ -206,6 +207,7 @@ const DEMO_FLAGS: [(&str, Kind); 18] = [
     ("--sync", Kind::Sync),
     ("--dupes", Kind::Duplicates),
     ("--rename", Kind::BatchRename),
+    ("--space", Kind::DiskSpace),
 ];
 /// A tool to open on start, asked for from the system's right-click menu.
 static LAUNCH: std::sync::OnceLock<(Kind, Vec<PathBuf>)> = std::sync::OnceLock::new();

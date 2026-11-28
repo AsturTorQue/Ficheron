@@ -41,11 +41,12 @@ pub enum Kind {
     CopyList,
     PackToFolder,
     Symlink,
+    DiskSpace,
 }
 
 pub const GROUPS: [(&str, &[Kind]); 4] = [
     ("Nombres y listas", &[Kind::BatchRename, Kind::CopyList, Kind::PackToFolder, Kind::Symlink]),
-    ("Análisis", &[Kind::Checksum, Kind::Duplicates, Kind::Grep, Kind::Replace, Kind::TextConv, Kind::Meta, Kind::Compare, Kind::Integrity]),
+    ("Análisis", &[Kind::Checksum, Kind::Duplicates, Kind::Grep, Kind::Replace, Kind::TextConv, Kind::Meta, Kind::Compare, Kind::Integrity, Kind::DiskSpace]),
     ("Organizar", &[Kind::Sync, Kind::Compress, Kind::Extract, Kind::Organize, Kind::MakeFolders, Kind::Images, Kind::Crypt, Kind::Split, Kind::Join, Kind::ChangeDate, Kind::Attributes]),
     ("Limpieza", &[Kind::DeleteByMask, Kind::RemoveEmpty, Kind::Shred]),
 ];
@@ -73,6 +74,7 @@ impl Kind {
             Kind::Meta => tr("Metadatos: EXIF y etiquetas"),
             Kind::Compare => tr("Comparar archivos"),
             Kind::Integrity => tr("Comprobar archivos dañados"),
+            Kind::DiskSpace => tr("Espacio en disco"),
             Kind::Shred => tr("Borrado seguro"),
             Kind::ChangeDate => tr("Cambiar fecha"),
             Kind::Attributes => tr("Atributos"),
@@ -103,6 +105,7 @@ impl Kind {
             Kind::Meta => "🏷",
             Kind::Compare => "⚖",
             Kind::Integrity => "⚠",
+            Kind::DiskSpace => "📊",
             Kind::Shred => "🔥",
             Kind::ChangeDate => "🕓",
             Kind::Attributes => "🔒",
@@ -127,6 +130,7 @@ impl Kind {
             Kind::MakeFolders => tr("Crea de golpe un árbol de carpetas a partir de una lista, con plantillas y vista previa."),
             Kind::TextConv => tr("Cambia los saltos de línea (LF, CRLF), la codificación (UTF-8, UTF-16, Windows-1252…), tabuladores y espacios sobrantes en muchos archivos de texto."),
             Kind::Integrity => tr("Busca fotos, comprimidos, PDF, música y JSON dañados o vacíos, leyéndolos enteros, y deja enviarlos a la papelera."),
+            Kind::DiskSpace => tr("Muestra qué carpetas y archivos ocupan más sitio, con barras, para entrar en ellas y liberar espacio enviando a la papelera lo que sobre."),
             Kind::Compare => tr("Compara dos archivos de texto lado a lado, con las palabras cambiadas resaltadas, o dos archivos binarios byte a byte."),
             Kind::Meta => tr("Mira y edita el EXIF de las fotos y las etiquetas de la música en muchos archivos, y quita los metadatos o la ubicación GPS antes de compartir."),
             Kind::Replace => tr("Cambia un texto por otro dentro de muchos archivos a la vez, con expresiones regulares, vista previa y copia de seguridad."),
@@ -143,7 +147,7 @@ impl Kind {
     }
     /// Whether the tool works without a selection (on the current folder).
     pub fn folder_ok(self) -> bool {
-        matches!(self, Kind::Duplicates | Kind::DeleteByMask | Kind::RemoveEmpty | Kind::Sync | Kind::Compress | Kind::Extract | Kind::Organize | Kind::Grep | Kind::Images | Kind::Crypt | Kind::MakeFolders | Kind::TextConv | Kind::Replace | Kind::Meta | Kind::Compare | Kind::Integrity | Kind::CopyList | Kind::BatchRename | Kind::Checksum)
+        matches!(self, Kind::Duplicates | Kind::DeleteByMask | Kind::RemoveEmpty | Kind::Sync | Kind::Compress | Kind::Extract | Kind::Organize | Kind::Grep | Kind::Images | Kind::Crypt | Kind::MakeFolders | Kind::TextConv | Kind::Replace | Kind::Meta | Kind::Compare | Kind::Integrity | Kind::CopyList | Kind::BatchRename | Kind::Checksum | Kind::DiskSpace)
     }
 }
 
@@ -198,6 +202,7 @@ pub struct ToolWindow {
     metatool: Option<crate::meta::MetaTool>,
     comparer: Option<crate::compare::Comparer>,
     integrity: Option<crate::integrity::Integrity>,
+    space: Option<crate::space::SpaceTool>,
     emptydirs: Option<crate::emptydirs::EmptyDirs>,
     treetool: Option<crate::tree::TreeTool>,
     // dividir
@@ -290,6 +295,7 @@ impl ToolWindow {
             metatool: None,
             comparer: None,
             integrity: None,
+            space: None,
             emptydirs: None,
             treetool: None,
             part_mb: 100.0,
@@ -346,6 +352,9 @@ impl ToolWindow {
         }
         if kind == Kind::TextConv {
             t.textconv = Some(crate::textconv::TextConv::new(t.targets.clone()));
+        }
+        if kind == Kind::DiskSpace {
+            t.space = Some(crate::space::SpaceTool::new(t.targets.clone(), t.base.clone()));
         }
         if kind == Kind::Integrity {
             t.integrity = Some(crate::integrity::Integrity::new(t.targets.clone()));
@@ -436,7 +445,7 @@ impl ToolWindow {
     }
 
     fn is_big(&self) -> bool {
-        matches!(self.kind, Kind::BatchRename | Kind::Duplicates | Kind::Sync | Kind::DeleteByMask | Kind::Compress | Kind::Extract | Kind::Organize | Kind::Grep | Kind::Images | Kind::Crypt | Kind::MakeFolders | Kind::TextConv | Kind::Replace | Kind::Checksum | Kind::RemoveEmpty | Kind::Meta | Kind::Compare | Kind::Integrity | Kind::CopyList)
+        matches!(self.kind, Kind::BatchRename | Kind::Duplicates | Kind::Sync | Kind::DeleteByMask | Kind::Compress | Kind::Extract | Kind::Organize | Kind::Grep | Kind::Images | Kind::Crypt | Kind::MakeFolders | Kind::TextConv | Kind::Replace | Kind::Checksum | Kind::RemoveEmpty | Kind::Meta | Kind::Compare | Kind::Integrity | Kind::CopyList | Kind::DiskSpace)
     }
 
     /// The tool drawn straight into `ui`, filling it (when it is the whole program's window).
@@ -457,6 +466,11 @@ impl ToolWindow {
                     Kind::BatchRename => {
                         if let Some(r) = &mut self.renamer {
                             r.ui(ui, events, selection, cwd);
+                        }
+                    }
+                    Kind::DiskSpace => {
+                        if let Some(x) = &mut self.space {
+                            x.ui(ui, events, selection, cwd);
                         }
                     }
                     Kind::Integrity => {
@@ -640,6 +654,9 @@ impl ToolWindow {
             x.demo(dir);
         }
         if let Some(x) = &mut self.integrity {
+            x.demo(dir);
+        }
+        if let Some(x) = &mut self.space {
             x.demo(dir);
         }
         if let Some(x) = &mut self.emptydirs {

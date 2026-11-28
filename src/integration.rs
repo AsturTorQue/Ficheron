@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// The tools offered in the menu: (id used on the command line, tool).
-pub const TOOLS: [(&str, Kind); 13] = [
+pub const TOOLS: [(&str, Kind); 14] = [
     ("rename", Kind::BatchRename),
     ("compress", Kind::Compress),
     ("extract", Kind::Extract),
@@ -28,6 +28,7 @@ pub const TOOLS: [(&str, Kind); 13] = [
     ("integrity", Kind::Integrity),
     ("tree", Kind::CopyList),
     ("pack", Kind::PackToFolder),
+    ("space", Kind::DiskSpace),
 ];
 
 pub fn kind_of(id: &str) -> Option<Kind> {
