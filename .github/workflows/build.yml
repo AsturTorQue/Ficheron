@@ -1,6 +1,7 @@
 name: Compilar y publicar
 
-# En cada subida a main se compila y se prueba en Linux, Windows y macOS y se publica una release
+# En cada subida a main se compila y se prueba en Linux y Windows (x86_64 y ARM64) y macOS
+# (Intel y Apple Silicon), cada uno en una máquina de su arquitectura, y se publica una release
 # con los programas empaquetados, poniéndole la etiqueta automáticamente:
 #   · vX.Y.Z      si esa versión de Cargo.toml todavía no tiene release,
 #   · vX.Y.Z-N    si ya la tiene (N es el número de ejecución), para que cada subida tenga la suya.
@@ -31,8 +32,12 @@ jobs:
         include:
           - os: ubuntu-latest
             name: linux-x86_64
+          - os: ubuntu-24.04-arm
+            name: linux-arm64
           - os: windows-latest
             name: windows-x86_64
+          - os: windows-11-arm
+            name: windows-arm64
           - os: macos-latest
             name: macos-arm64
           - os: macos-15-intel
