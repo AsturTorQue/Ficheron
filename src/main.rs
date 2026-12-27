@@ -550,6 +550,11 @@ impl App {
             }
             app.tools.push(t);
         }
+        // A picture of one tool shows just that tool, as when opened from the right-click menu:
+        // no explorer behind it (its side panel would show the user's folders and drives).
+        if app.screenshot.is_some() && app.tools.len() == 1 && LAUNCH.get().is_none() {
+            app.solo = true;
+        }
         app
     }
 

@@ -4,6 +4,19 @@ Administrador de archivos y suite de utilidades para ficheros, para **Linux, Win
 Escrito en Rust con [egui/eframe](https://github.com/emilk/egui). Interfaz en español, inglés,
 portugués y francés, con temas claro, oscuro y automático.
 
+![Pantalla de inicio con todas las utilidades](docs/capturas/inicio.png)
+
+## Capturas
+
+| | |
+|---|---|
+| ![Renombrado avanzado](docs/capturas/renombrar.png) **Renombrado avanzado** | ![Buscar texto en archivos](docs/capturas/buscar-texto.png) **Buscar texto en archivos** |
+| ![Buscar y reemplazar](docs/capturas/reemplazar.png) **Buscar y reemplazar** | ![Buscar duplicados](docs/capturas/duplicados.png) **Buscar duplicados** |
+| ![Espacio en disco](docs/capturas/espacio.png) **Espacio en disco** | ![Buscar archivos por tamaño y fecha](docs/capturas/buscar-archivos.png) **Buscar archivos por tamaño y fecha** |
+| ![Árbol de carpetas](docs/capturas/arbol.png) **Árbol de carpetas y listados** | ![Comprimir](docs/capturas/comprimir.png) **Comprimir** |
+
+*(Capturas hechas con una carpeta de ejemplo con archivos ficticios.)*
+
 ## Qué incluye
 
 - **Explorador** con pestañas, favoritos, recientes, vista de lista e iconos, búsqueda (también en subcarpetas),
